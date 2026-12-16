@@ -1,0 +1,13 @@
+services:
+  jayjayalerts:
+    build: .
+    ports:
+      - '${PORT:-3000}:3000'
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PORT: 3000
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
