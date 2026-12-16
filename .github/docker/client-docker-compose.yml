@@ -5,8 +5,6 @@ services:
     ports:
       - "8002:8002"
       - "3000:3000"
-    depends_on:
-      - database
     env_file:
       - ../../envs/addresses.env
       - ../../envs/alerts-schema.env
