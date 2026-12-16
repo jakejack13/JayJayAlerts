@@ -25,7 +25,7 @@ docker compose up --build
 Open <http://localhost:3000>, enter your channel name, save, and use the overlay URL it shows
 as an OBS browser source. Data lives in `./data/storage.db`.
 
-Without Docker (Node 22.18+):
+Without Docker (Node 26):
 
 ```sh
 npm ci && npm run build && npm start
