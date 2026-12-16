@@ -15,5 +15,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["server", "e2e", "playwright.config.ts", "eslint.config.js"]
+  "include": ["server", "web", "e2e", "playwright.config.ts", "eslint.config.js"]
 }

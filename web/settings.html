@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>JayJayAlerts</title>
+    <link rel="stylesheet" href="/assets/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>JayJayAlerts</h1>
+      <form id="channel-form">
+        <label>Channel <input id="channel" name="channel" required autocomplete="off" /></label>
+        <button type="submit" id="channel-button">Load</button>
+      </form>
+      <form id="settings-form" hidden>
+        <label id="token-label" hidden>
+          Admin token <input id="token" type="password" autocomplete="off" />
+        </label>
+        <label>Follow message <input id="followMessage" maxlength="200" /></label>
+        <label>Sub message <input id="subMessage" maxlength="200" /></label>
+        <button type="submit" id="save-button">Save</button>
+      </form>
+      <p id="status" role="status"></p>
+      <p id="overlay-link" hidden>Overlay URL: <a id="overlay-url" href="/"></a></p>
+    </main>
+    <script type="module" src="/assets/settings.js"></script>
+  </body>
+</html>
