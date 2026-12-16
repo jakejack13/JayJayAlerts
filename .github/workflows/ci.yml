@@ -48,3 +48,19 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+  docker:
+    name: Docker image builds and starts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t jayjayalerts .
+      - name: Smoke test
+        run: |
+          docker run -d --name jja -p 3000:3000 jayjayalerts
+          for i in $(seq 1 20); do
+            curl -fs http://127.0.0.1:3000/api/config && exit 0
+            sleep 1
+          done
+          docker logs jja
+          exit 1
