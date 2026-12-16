@@ -4,17 +4,7 @@ import prettier from 'eslint-config-prettier';
 
 export default tseslint.config(
   {
-    ignores: [
-      'dist/',
-      'node_modules/',
-      'playwright-report/',
-      'test-results/',
-      'web/vendor/',
-      // Legacy four-service code, removed once the consolidated server lands.
-      'src/',
-      'shared/',
-      'test/',
-    ],
+    ignores: ['dist/', 'node_modules/', 'playwright-report/', 'test-results/', 'web/vendor/'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
@@ -25,12 +15,17 @@ export default tseslint.config(
   },
   { files: ['**/*.js'], ...tseslint.configs.disableTypeChecked },
   {
-    files: ['web/**/*.js'],
+    files: ['web/**/*.ts'],
     languageOptions: { globals: { window: 'readonly', document: 'readonly', io: 'readonly' } },
   },
   {
     files: ['**/*.test.ts'],
     rules: { '@typescript-eslint/no-floating-promises': 'off' },
+  },
+  {
+    rules: {
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+    },
   },
   prettier,
 );
