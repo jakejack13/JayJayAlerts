@@ -21,13 +21,18 @@ export default defineConfig({
   projects: [
     {
       name: 'open',
-      testIgnore: /auth\.spec\.ts/,
+      testIgnore: /(auth|twitch)\.spec\.ts/,
       use: { ...devices['Desktop Chrome'], baseURL: 'http://127.0.0.1:3100' },
     },
     {
       name: 'auth',
       testMatch: /auth\.spec\.ts/,
       use: { ...devices['Desktop Chrome'], baseURL: 'http://127.0.0.1:3101' },
+    },
+    {
+      name: 'twitch',
+      testMatch: /twitch\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'], baseURL: 'http://127.0.0.1:3102' },
     },
   ],
   webServer: [
@@ -41,6 +46,25 @@ export default defineConfig({
       command,
       env: { ...env, PORT: '3101', ADMIN_TOKEN: 'test-token' },
       url: 'http://127.0.0.1:3101/api/config',
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      command: 'node e2e/fake-twitch.ts',
+      url: 'http://127.0.0.1:3199/joined',
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      command,
+      env: {
+        ...env,
+        PORT: '3102',
+        TWITCH_BOT_USERNAME: 'jayjaybot',
+        TWITCH_OAUTH_TOKEN: 'oauth:fake',
+        TWITCH_IRC_SERVER: '127.0.0.1',
+        TWITCH_IRC_PORT: '3199',
+        TWITCH_IRC_SECURE: '0',
+      },
+      url: 'http://127.0.0.1:3102/api/config',
       reuseExistingServer: !process.env.CI,
     },
   ],
