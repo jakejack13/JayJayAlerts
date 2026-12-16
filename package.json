@@ -1,18 +1,21 @@
 {
   "name": "jayjayalerts",
-  "version": "0.0.0",
-  "description": "A Twitch alerts, animations, and animations service, created for and by https://twitch.tv/JakeJack",
-  "main": "docker-compose.yml",
+  "version": "0.1.0",
+  "description": "A Twitch alerts overlay service, created for and by https://twitch.tv/JakeJack",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
-    "start": "./scripts/start.sh",
-    "postinstall": "./scripts/postinstall.sh",
-    "stop": "./scripts/clean.sh",
-    "bot": "cd src/bot && npm start",
-    "client": "cd src/client && npm start",
-    "database": "cd src/database && python3 app.py",
-    "website": "cd src/website && npm start",
-    "test": "mocha --recursive",
-    "demo": "node test/demo.js"
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node --test \"server/**/*.test.ts\"",
+    "test:e2e": "playwright test",
+    "start": "node dist/server/main.js"
   },
   "repository": {
     "type": "git",
@@ -20,14 +23,14 @@
   },
   "author": "Jacob Kerr",
   "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/jakejack13/JayJayAlerts/issues"
-  },
-  "homepage": "https://github.com/jakejack13/JayJayAlerts#readme",
-  "dependencies": {
-    
-  },
   "devDependencies": {
-    "mocha": "^12.0.3"
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^22.20.8",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0"
   }
 }
