@@ -37,7 +37,12 @@ function isString(value: unknown): value is string {
   return typeof value === 'string';
 }
 
-export function createApp(config: Config, store: Store): App {
+export interface AppHooks {
+  /** Called after channel settings are saved (including first-time registration). */
+  onChannelSaved?: (name: string) => void;
+}
+
+export function createApp(config: Config, store: Store, hooks: AppHooks = {}): App {
   const app = express();
   app.disable('x-powered-by');
   const server = createServer(app);
@@ -86,7 +91,9 @@ export function createApp(config: Config, store: Store): App {
       return;
     }
     try {
-      res.json(store.saveChannel(req.params.name, { followMessage, subMessage }));
+      const saved = store.saveChannel(req.params.name, { followMessage, subMessage });
+      hooks.onChannelSaved?.(saved.name);
+      res.json(saved);
     } catch (error) {
       res.status(400).json({ error: error instanceof Error ? error.message : 'Invalid request' });
     }

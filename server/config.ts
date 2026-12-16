@@ -1,3 +1,12 @@
+export interface TwitchConfig {
+  username: string;
+  oauthToken: string;
+  /** Override the IRC endpoint (used by the end-to-end tests' fake Twitch). */
+  server?: string;
+  port?: number;
+  secure?: boolean;
+}
+
 export interface Config {
   port: number;
   host: string;
@@ -7,7 +16,7 @@ export interface Config {
   alertDurationMs: number;
   /** Enables `/__test/*` endpoints that simulate Twitch events. Never enable in production. */
   testMode: boolean;
-  twitch: { username: string; oauthToken: string } | undefined;
+  twitch: TwitchConfig | undefined;
 }
 
 function positiveInt(value: string | undefined, fallback: number, name: string): number {
@@ -29,6 +38,17 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     adminToken: env.ADMIN_TOKEN || undefined,
     alertDurationMs: positiveInt(env.ALERT_DURATION_MS, 5000, 'ALERT_DURATION_MS'),
     testMode: env.TEST_MODE === '1',
-    twitch: username && oauthToken ? { username, oauthToken } : undefined,
+    twitch:
+      username && oauthToken
+        ? {
+            username,
+            oauthToken,
+            ...(env.TWITCH_IRC_SERVER && { server: env.TWITCH_IRC_SERVER }),
+            ...(env.TWITCH_IRC_PORT && {
+              port: positiveInt(env.TWITCH_IRC_PORT, 443, 'TWITCH_IRC_PORT'),
+            }),
+            ...(env.TWITCH_IRC_SECURE && { secure: env.TWITCH_IRC_SECURE !== '0' }),
+          }
+        : undefined,
   };
 }
