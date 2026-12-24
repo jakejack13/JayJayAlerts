@@ -64,3 +64,45 @@ jobs:
           done
           docker logs jja
           exit 1
+
+  # Merges Dependabot's patch updates by itself, after every job above has passed.
+  # Minor and major updates, and updates to workflow actions, are left for a person to merge.
+  # Merges made with GITHUB_TOKEN don't start other workflows, so CI and CodeQL don't run on main
+  # until the next push to main made by a person, or a manual run.
+  auto-merge:
+    name: Merge Dependabot patch update
+    needs: [check, e2e, docker]
+    if: >-
+      success() &&
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.repository == 'jakejack13/JayJayAlerts'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # merge into main
+      pull-requests: write # merge the pull request
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR_URL: ${{ github.event.pull_request.html_url }}
+      COMMITS_PATH: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/commits
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Read the update's details
+        id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+
+      - name: Check whether every commit is Dependabot's
+        id: commits
+        run: |
+          authors=$(gh api "$COMMITS_PATH" --jq '[.[].author.login] | unique | map(tostring) | join(",")')
+          echo "Commits by: $authors"
+          echo "authors=$authors" >> "$GITHUB_OUTPUT"
+
+      # --match-head-commit refuses the merge if the branch moved after these checks ran.
+      - name: Merge the update
+        if: >-
+          steps.commits.outputs.authors == 'dependabot[bot]' &&
+          steps.metadata.outputs.update-type == 'version-update:semver-patch' &&
+          steps.metadata.outputs.package-ecosystem != 'github_actions'
+        run: gh pr merge "$PR_URL" --squash --match-head-commit "$HEAD_SHA"
